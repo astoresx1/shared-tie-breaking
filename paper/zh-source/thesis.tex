@@ -1,0 +1,369 @@
+\documentclass[UTF8,fontset=fandol,zihao=-4,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,amsthm,geometry,graphicx,xcolor,booktabs,hyperref,lmodern,fancyhdr}
+\geometry{left=29mm,right=26mm,top=28mm,bottom=27mm,headheight=17pt}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{sea}{HTML}{006862}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+pdftitle={共享同分排序规则下的检索召回率差值界限研究},pdfauthor={CHI XINZHE, ChatGPT (AI)}}
+\ctexset{section={format=\Large\bfseries\color{ink}\raggedright,number=\arabic{section},name={第,章},beforeskip=10pt,afterskip=12pt},
+subsection={format=\large\bfseries\color{ink}\raggedright,beforeskip=10pt,afterskip=5pt}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}计算机科学与技术\quad 毕业论文}
+\fancyhead[R]{\small\color{ink}共享同分排序与检索评测}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{12pt}
+\setlength{\textfloatsep}{14pt}
+\renewcommand{\arraystretch}{1.18}
+\setcounter{tocdepth}{2}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+\raggedbottom
+\clubpenalty=9000\widowpenalty=9000
+\begin{document}
+\pagenumbering{Roman}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{17mm}
+{\large\color{sea}计算机科学与技术\quad /\quad 毕业论文\par}
+\vspace{18mm}
+{\color{sea}\rule{22mm}{1.2pt}\par}
+\vspace{9mm}
+{\zihao{1}\bfseries\color{ink}共享同分排序规则下的\\[8pt]检索召回率差值界限研究\par}
+\vspace{9mm}
+{\large\color{ink}Shared Tie-Breaking in Top-$k$ Retrieval\\[3pt]Sharp Bounds on Recall Differences\par}
+\vspace{28mm}
+{\large\bfseries CHI XINZHE\par}
+\vspace{4mm}
+{\large ChatGPT（生成式人工智能）\par}
+\vfill
+{\small 研究方向\quad 信息检索与算法设计\par}
+\vspace{5mm}
+{\small 2026 年 12 月\par}
+\vspace{13mm}
+{\footnotesize\color{sea}中文研究稿\quad 本版保留双署名，人工智能参与范围见文末说明。\par}
+\end{center}
+\clearpage
+\begin{center}{\Large\bfseries\color{ink}摘\quad 要}\end{center}
+两个检索系统对候选文档打分后，经常按相同的文档编号处理同分。若分别计算每个系统的最高和最低召回率，再将一方的最高值减去另一方的最低值，就可能把无法同时出现的结果当作可行结果。本文研究固定查询、相关性标注和打分的条件下，仅改变两个系统共同采用的同分排序规则，召回率差值能达到什么范围。
+
+本文把截断位置的两个同分集合划分成两个独有部分和一个公共部分，证明在同一顺序下，两边选中的公共文档必须构成相互嵌套的前缀。由此将单个查询的极值问题化为两次带数量约束的选择，同时构造达到上下界的文档顺序。对于二值相关性，完成集合划分后的计算时间与同分文档数呈线性关系。当所有查询必须使用同一个全局文档顺序时，即使只考察第一名，求最优差值也具有 NP 困难性。本文给出利用有向图验证端点能否同时实现的方法，并通过单文档重插搜索能够改变胜负的全局顺序。
+
+实验采用 BEIR 中四个公开数据集的 3,029 个测试查询。完整候选集上的 144 组比较中，有 91 组的差值区间因共享顺序而缩小。允许两边独立排序时，有 84 组看似双方都可能获胜。共享顺序后，其中 18 组确定了严格胜方，1 组只剩一方胜出或打平的可能。简单抵消相同的同分集合已能得到相同的胜负分类，完整算法进一步缩小了 60 组区间。去掉原始得分为零的文档后，额外确定严格胜方的组数降至 4。余下 65 组有正负两种可能的比较，均找到了使双方分别获胜的全局顺序。
+
+结果表明，在解释小幅召回率差异之前，应同时记录零分文档的处理方式、截断处的完整同分集合及排序规则。本文给出的范围衡量固定测试集对排序规则的敏感程度，不能替代对新查询泛化误差的估计。
+
+\topic{关键词}信息检索；同分排序；召回率；极值算法；可复现评测
+\clearpage
+\begin{center}{\Large\bfseries\color{ink}Abstract}\end{center}
+\begingroup\small
+Two retrieval systems often break score ties by the same document identifier. Subtracting their separate best and worst recall scores can then predict reversals that no shared order permits. We derive the exact minimum and maximum difference for one query by reducing the overlap of two cutoff blocks to two quota-constrained selections. The algorithm returns realizing orders and takes linear time for binary gains. If one order must serve all queries, optimizing the macro difference is NP-hard even at rank one. We give a graph certificate for attaining the query-wise bounds and a search procedure for finding reversals. Across 144 comparisons on four BEIR collections, shared orders narrow 91 ranges. Of 84 comparisons admitting both winners under separate orders, 18 have a strict winner under shared orders and one permits only a tie or one winner. Simple cancellation of identical blocks resolves the same signs, while the full algorithm further tightens 60 ranges. Excluding documents with zero raw score reduces the 18 strict resolutions to four. For all 65 comparisons still admitting either winner, explicit collection-wide orders realize both signs. These are finite-benchmark sensitivity results conditional on fixed scores and judgments.
+
+\topic{Keywords}information retrieval, score ties, recall, robustness, algorithm design
+\endgroup
+\clearpage
+\begingroup
+\small\linespread{0.92}\selectfont
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\section{绪论}
+\subsection{独立计算为何会高估差值范围}
+设两个检索系统都要返回十篇文档。它们各自的前九篇已经确定，最后一个位置都需要从甲、乙两篇同分文档中选一篇。相关性标注显示，甲相关，乙不相关。若两套系统都按文档编号升序取第一篇，甲的编号排在乙之前时两边一起命中，反之一起落空。因此，最后一个位置会改变各自的召回率，却不会改变两者的差值。
+
+如果把两个系统分开评估，评测程序可以分别报告每个系统最好能再命中一篇、最差一篇也不命中。但将第一套系统的最好情形同第二套系统的最差情形拼在一起，就会要求同一对文档既按甲在前排序，又按乙在前排序。这个例子指向一个在检索评测中容易遗漏的条件，即同一个文档编号在两个系统中代表同一篇文档。
+
+本文研究三个问题。第一，当截断位置上的两个同分集合仅有部分重合时，如何算出差值的精确上下界并给出达到它们的顺序？第二，如果整个测试集共用同一套文档编号，单个查询的最优顺序能否同时实现？第三，在公开检索基准上，加入共享约束究竟改变了多少胜负判断，其中有多少可以用更简单的办法解释？
+
+\subsection{已有工作及本文的出发点}
+Lin 和 Yang 研究了不稳定的内部编号对排序复现性的影响，讨论了使用外部文档编号的做法\cite{lin}。确定性的编号可以使相同输入得到相同结果。但如果对文档重新编号后两套系统的胜负发生变化，单次复现仍不足以说明结论稳健。
+
+McSherry 和 Najork 给出了多种检索指标在同分排列上的精确期望计算方法\cite{mc}。Yang、Moffat 和 Turpin 从打分精度角度讨论了文档分数的表示问题\cite{precision}。近期的研究进一步报告低精度检索下的期望、范围和偏差，并研究提高最终打分精度的效果\cite{trm}。推荐评测中也出现了对候选输入顺序的专门审查\cite{guo}。Corsi 和 Urbano 讨论了带同分的排序列表之间的重叠度量\cite{rbo}。
+
+本文关注的量是两个相关性指标之差。即使两个系统各自的指标期望和取值范围都已知，仍然需要知道它们在截断处共享哪些文档，才能判断两个极端情形能否同时出现。下文首先处理单查询问题，再把多个查询之间的约束表示成有向图，最后通过实际打分和顺序回放检验理论结论。
+
+\section{问题定义与模型}
+\subsection{固定贡献与可变贡献}
+对查询 $q$，记正相关标注的文档集合为 $R_q$，且 $|R_q|>0$。系统按得分从高到低排列候选，同分时依照严格全序 $\pi$。若返回的前 $k$ 篇为 $S_q(\pi)$，则
+\begin{equation}
+\mathrm{Recall@}k(q,\pi)=\frac{|S_q(\pi)\cap R_q|}{|R_q|}.
+\end{equation}
+完整包含在前 $k$ 名中的同分集合，无论内部如何换序，对命中数的贡献都固定。只有一部分落在前 $k$ 名的同分集合才可能改变取值。下文称该集合为边界集合。
+
+设两个系统的边界集合分别为 $A,B$，剩余位置数为 $a,b$。若截断点恰好落在同分集合末尾，或候选数不超过 $k$，将所有已入选文档归入固定部分，并取边界集合为空、剩余位置为零。对内部增益完全相同的边界集合，也可将其贡献直接并入固定值。记两系统固定值之差为 $D$。
+
+定义文档增益 $g(v)$，集合增益 $G(S)=\sum_{v\in S}g(v)$，以及按 $\pi$ 取集合 $S$ 前 $t$ 个元素的操作 $P_t(S,\pi)$。差值写为
+\begin{equation}\label{cnobj}
+\Delta_q(\pi)=D+G(P_a(A,\pi))-G(P_b(B,\pi)).
+\end{equation}
+取 $g(v)=\mathbf{1}\{v\in R_q\}/|R_q|$ 即得到召回率差。将分母改为 $k$ 可以处理固定分母的查准率。后续证明允许任意实数增益，但要求同一篇文档在两套系统中具有相同增益。在折损累计增益等位置敏感指标中，文档的贡献还取决于名次，式~\eqref{cnobj} 不能直接套用。
+
+\subsection{三种排序条件}
+第一种条件下，两个系统可以各自挑选最有利的顺序。若它们的指标范围为 $[L_A,U_A]$ 和 $[L_B,U_B]$，则差值范围为 $[L_A-U_B,U_A-L_B]$。第二种条件下，每条查询可以单独确定顺序，但在该查询中两个系统必须共用这一顺序。第三种条件更严格，全部查询和两个系统都使用一个全局顺序。三个条件的可行域依次包含后者。
+
+在固定查询上，若从所有顺序中均匀抽取，每篇属于 $A$ 的文档被选中的概率为 $a/|A|$。由期望的线性性，
+\begin{equation}
+\mathbb{E}\Delta_q=D+\frac{aG(A)}{|A|}-\frac{bG(B)}{|B|}.
+\end{equation}
+约定空集合对应项为零。两个系统独立抽取顺序时也得到相同期望。这说明仅报告平均值无法看出共享约束。以下的区间均指最小值和最大值围成的范围，其中不一定每个实数都能达到。只有严格负值和严格正值都可达到时，才称胜负可以反转。
+
+\section{单查询差值的精确算法}
+\subsection{公共文档的前缀条件}
+将两个边界集合划分为 $X=A\setminus B$、$Y=B\setminus A$ 和 $C=A\cap B$，大小依次为 $x,y,c$。两个系统分别从各自的独有部分选中 $P\subseteq X$ 和 $Q\subseteq Y$。剩下必须从公共部分选取的数量为 $i=a-|P|$ 和 $j=b-|Q|$。
+
+\topic{引理 1}一对满足数量要求的选择能够由同一个全序实现，当且仅当两边选中的公共文档集合有一个包含另一个。
+
+\topic{证明}将共同顺序限制到 $C$，两边所选的公共文档分别为同一个序列的前 $i$ 项和前 $j$ 项，故必然嵌套。反过来，先列出 $P$ 与 $Q$，再列出两边同时选中的公共文档，接着列出仅较大一侧选中的公共文档，然后列出其余公共文档，最后列出未选中的独有文档。将这一顺序分别限制到 $A,B$ 即恢复给定选择。\hfill$\square$
+
+\topic{部分重叠的例子}取 $X=\{x_0\}$、$Y=\{y_0\}$、$C=\{r,s,t\}$，$a=3,b=2$，仅 $r$ 相关，固定差值为零。第一边至少选两个公共文档，第二边至多选两个。只要第二边包含 $r$，第一边就必然包含它。因此独立计算得到的 $[-1,1]$ 中，负值不能实现。表~\ref{cnex} 给出了两个真正可行的端点。两个集合并不相等，简单抵消相同集合的办法也无法排除负值。
+
+\begin{table}[ht]\centering\small
+\caption{同一个全序在两个边界集合上的投影}\label{cnex}
+\begin{tabular}{@{}lccc@{}}\toprule
+全序 & 第一边取三篇 & 第二边取两篇 & 命中差\\\midrule
+$r,s,t,x_0,y_0$ & $r,s,t$ & $r,s$ & 0\\
+$y_0,s,r,t,x_0$ & $s,r,t$ & $y_0,s$ & 1\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{从共同前缀到带配额的选择}
+令 $p=|P|$，$z=|Y\setminus Q|$。第二个变量统计未选中的独有文档数，使目标中的两个独有部分都能按正号处理。由 $0\leq i,j\leq c$ 得到
+\begin{align}
+h&=a-b+y,&d&=i-j=h-p-z,\\
+\ell_X&=\max(0,a-c),&u_X&=\min(x,a),\\
+\ell_Y&=\max(0,y-b),&u_Y&=\min(y,y-b+c).
+\end{align}
+记 $V(m)$ 为从三个互不相交的组 $X,Y,C$ 中合计选择 $m$ 个元素的最大增益，分别要求数量落在 $[\ell_X,u_X]$、$[\ell_Y,u_Y]$、$[0,c]$。不可行时令 $V(m)=-\infty$。
+
+\topic{定理 1}共享全序下差值的最大值为
+\begin{equation}\label{cnformula}
+\boxed{U=D-G(Y)+\max\{V(h),V(h+c)-G(C)\}.}
+\end{equation}
+交换两个系统再对最大值取负，得到原问题的最小值。
+
+\topic{证明}独有部分之差为 $G(P)+G(Y\setminus Q)-G(Y)$。当 $d\geq0$ 时，两边同时选中的公共文档相互抵消，只剩第一边多取的 $d$ 篇。记它们为集合 $T$。任意大小合适的 $T\subseteq C$ 均可实现，因为 $j+d=i\leq c$，可以先从 $C\setminus T$ 中取 $j$ 篇排在前面。三组正向选择的总数为 $p+z+d=h$。反过来，合计选满 $h$ 个时，公共部分的选择数恰为 $h-p-z=d\geq0$。
+
+当 $d\leq0$ 时，令 $T$ 为第二边多取的 $-d$ 篇。其贡献为 $-G(T)=G(C\setminus T)-G(C)$。将公共部分改为选择 $C\setminus T$，总数为 $p+z+c+d=h+c$。反过来，公共组至多选 $c$ 个保证 $d\leq0$，且 $i-d=j\leq c$，能安排 $i$ 个共同选中的文档排在 $T$ 之前。引理 1 保证两种构造均可实现。取二者较大值即得式~\eqref{cnformula}。\hfill$\square$
+
+\subsection{实现与时间复杂度}
+将各组按增益降序排列。先保留每组达到下限所需的前若干项，排除超过组上限的尾部，再合并剩余元素，从中取增益最高的 $m-\ell_X-\ell_Y$ 项。若某组已选了较低增益元素而未选较高增益元素，交换两者不改变组内数量，也不会降低目标。因此存在符合上述前缀选择的最优解。保留与排除完成后，任一剩余子集都不会突破各组上限，两次求值可以共用同一份排序结果。
+
+恢复顺序时，在第一分支把公共组选出的元素当作多取集合，在第二分支则取其补集。设多取集合为 $T$，从 $C\setminus T$ 中取 $\min(i,j)$ 个元素组成 $H$。依次输出
+\[
+P,\quad Q,\quad H,\quad T,\quad C\setminus(H\cup T),\quad X\setminus P,\quad Y\setminus Q.
+\]
+对所得序列重新计算两边的命中数，就能检查目标值是否真正可达。
+
+设 $n=|A\cup B|$。一般实数增益的排序实现耗时 $O(n\log n)$，额外空间为 $O(n)$。二值相关性只需按相关与不相关分成两组，划分集合之后耗时 $O(n)$。哈希表划分的期望耗时为线性，若输入已按文档编号排序，也可用归并获得最坏情况下的线性划分。该复杂度不含原始打分和寻找截断分值的成本。
+
+
+\section{全局排序的复杂度与构造}
+\subsection{从单个查询到宏平均}
+设共有 $M$ 个查询，宏平均为 $\bar{\Delta}=M^{-1}\sum_q\Delta_q$。允许每条查询分别使用一个共享顺序时，可以逐条构造最优解，再将各自的端点取平均，得到精确范围 $[\bar L,\bar U]$。若整个集合只能使用一个文档顺序，同一篇文档可能同时出现在多条查询中，不同查询对文档先后的要求就可能冲突。
+
+例如有两条查询，都让系统 A 在 $u,v$ 中取第一篇，系统 B 固定返回一篇不相关文档。第一条查询只有 $u$ 相关，第二条只有 $v$ 相关。每条查询都可以得到 0 或 1，逐查询计算得到 $[0,1]$。然而任何全局顺序只能使系统 A 答对其中一条，宏平均恒等于 $1/2$。
+
+\topic{定理 2}在二值相关性和 $k=1$ 下，判定是否存在一个全局顺序使宏平均差值达到指定有理数阈值是 NP 完全问题，即使每个跨越截断点的同分集合只有两篇文档。
+
+\topic{证明}给定文档排列后，可在多项式时间内计算宏平均并验证阈值，因此该问题属于 NP。从有向图的反馈弧集问题\cite{karp}进行归约。给定一个至少有一条边、没有自环的有向图，每个顶点对应一篇文档，另设一篇始终不相关的辅助文档。为每条边 $(u,v)$ 构造一条查询，其唯一相关文档为 $u$。系统 A 将 $u,v$ 同列第一，其余文档排在后面。系统 B 则把辅助文档单独排第一。该查询的召回率之差为 1 当且仅当 $u$ 排在 $v$ 之前。
+
+若全局排序使宏平均达到 $1-t/|E|$ 或更高，就至多有 $t$ 条边逆着顺序，删除它们可得到有向无环图。若删除至多 $t$ 条边能消除全部环，对剩余图做拓扑排序即可达到上述阈值。构造规模为多项式，故判定问题为 NP 完全，相应的优化问题为 NP 困难。\hfill$\square$
+
+\subsection{用有向图检验给定的端点方案}
+对每条差值可能变化的查询，选定一个达到目标端点的局部顺序。对每个仍需处理的边界集合引入一个辅助顶点。所有入选文档指向这个顶点，该顶点再指向所有未入选文档。相同的文档编号在不同查询中共用同一个顶点。这样，每个集合只需要与其成员数相同的边数，无须逐对连接所有入选与未入选文档。
+
+如果图中没有环，做拓扑排序并删去辅助顶点，就得到满足全部已选方案的全局顺序。反过来，若给定的入选方案能同时实现，则可以将每个辅助顶点插入相应集合最后一个入选文档与第一个未入选文档之间，构造出图的拓扑排序。因此，无环与这组具体方案的可实现性等价。用队列实现的无环检验只需线性时间。
+
+这里有一个容易混淆的地方。当某个局部端点有多个最优选法时，当前选法形成环，其他选法仍有可能不形成环。一个有环的结果只否定当前入选方案。实际程序只把经全局回放确认的数值当作已达到的差值。
+
+\subsection{全局顺序搜索与复核}
+程序使用最小堆保存当前入度为零的顶点，以便在多种合法顺序之间得到稳定的输出。若堆为空而图中仍有未处理的辅助顶点，选择尚未满足的入边最少的辅助顶点先释放，同数时优先使用较早创建者。这个动作放松了部分约束。随后重新对每条查询取前 $k$ 篇，核算真实差值。程序还保留按文档编号升序得到的基线。
+
+若 $\bar L<0<\bar U$ 而已找到的全局顺序只实现了一种胜负方向，则针对缺失的方向搜索。每次抽出一篇文档 $v$，固定其余文档的相对顺序。对于包含 $v$、容量为 $a$ 的边界集合，取移除 $v$ 后的第 $a$ 篇文档 $u$。将 $v$ 从 $u$ 前方移到其后方，只会使该集合的增益改变 $g(u)-g(v)$；若集合属于第二系统，则按相反的符号计算。按文档全序扫描所有这样的临界点并累加变化量，便能求出这一次重插的最优位置。
+
+搜索只移动至少在一个仍然影响差值的边界集合中相关的文档。程序按编号升序、降序、升序最多扫描三轮，仅在目标严格改进时移动。若一轮中没有任何移动，即提前结束。该方法不保证达到全局极值，但只要两次回放分别得到正值和负值，就足以证明存在胜负反转。
+
+\section{实验设计与系统实现}
+\subsection{数据来源与清洗}
+实验使用 BEIR 的四个公开测试集\cite{beir}。SciFact 用于科学论断的证据检索\cite{scifact}，NFCorpus 面向医学信息检索\cite{nfc}，ArguAna 以寻找反方论据为任务\cite{arg}，SCIDOCS 提供科学文献相关性评测\cite{scidocs}。这里仅利用文本和检索标注进行排序实验，不对文档陈述本身做事实判断。
+
+\begin{table}[ht]\centering\small
+\caption{实际读取的 BEIR 测试集规模。正相关数按原始标注统计。}\label{cndat}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+数据集 & 文档数 & 查询数 & 正相关对数 & 去除自匹配数\\\midrule
+SciFact & 5,183 & 300 & 339 & 0\\
+NFCorpus & 3,633 & 323 & 12,334 & 0\\
+ArguAna & 8,674 & 1,406 & 1,406 & 1,298\\
+SCIDOCS & 25,657 & 1,000 & 4,928 & 0\\\midrule
+合计 & 43,147 & 3,029 & 19,007 & 1,298\\\bottomrule
+\end{tabular}
+\end{table}
+
+程序从发布方压缩包直接读取语料、查询和测试集标注，先核对 SHA-256 摘要。所有正等级归为相关，其余已标注文档和未标注文档均按零增益计算。查询与文档编号按字符串顺序排列，移除与查询编号完全相同的文档。ArguAna 有 5 条查询的唯一正相关文档在语料中缺失，保留其原始分母且两系统均记为零。删去这 5 条后，全部 ArguAna 差值乘以 $1406/1401$，约放大 $0.36\%$，不改变正负号。
+
+主实验保留所有符合条件的候选，允许用原始得分为零的文档补足返回长度。敏感性实验先按原始得分严格大于零筛选候选，再使用相同的量化规则。如果筛选后不足 $k$ 篇，则全部返回。原始正分文档在量化后变成零分时，仍然保留。这一区别使实验可以单独分析补足列表的影响。
+
+\subsection{打分函数和对照系统}
+将标题和正文拼接后转为小写，按连续的 Unicode 单词字符切分，包括单字符词项，不移除停用词，不做词干提取。统计量基于完整语料，自匹配过滤仅发生在检索阶段。设 $N$ 为文档数，$n_t$ 为含有词项 $t$ 的文档数，$f_{td}$ 为词频，$l_d$ 和 $\bar l$ 分别为文档长度及平均长度。采用以下 BM25 变体\cite{bm}，查询中的重复词项只计算一次。
+\begin{equation}
+s_\beta(q,d)=\sum_{t\in\mathrm{unique}(q)}
+\log\left(1+\frac{N-n_t+0.5}{n_t+0.5}\right)
+\frac{2.2f_{td}}{f_{td}+1.2(1-\beta+\beta l_d/\bar l)}.
+\end{equation}
+基准系统固定 $\beta=0.75$。比较对象为 $\beta=0.70$ 和 $\beta=0.50$ 的同类系统，以及基于 TF--IDF 的余弦相似度系统\cite{ir}。后者对出现过的词项使用 $(1+\log f)[1+\log((1+N)/(1+n_t))]$，其余词项记零。查询和文档使用相同语料词表，按欧氏长度归一化。三组对照分别覆盖较小的参数改动、较大的参数改动和打分方法的变化。
+
+\subsection{分数量化与比较网格}
+保留原始双精度浮点分数，另取每条查询在各自系统内的最高有效分数 $S$，当 $S>0$ 时使用
+\begin{equation}
+s_r=\left\lfloor (2^r-1)s/S+1/2\right\rfloor,\qquad r\in\{8,6,4\}.
+\end{equation}
+全零序列保持不变。原始分数以完全相等判定同分。该构造只控制最终分数的离散程度，不模拟模型训练中的低精度计算或索引压缩。
+
+四个数据集、三个对照系统、四种分数表示和三个截断位置 $k\in\{1,10,100\}$ 共形成 144 组比较。两种候选策略合计 288 组。每一组都取基准系统减去对照系统，先按各查询的正相关文档数归一化，再对查询做宏平均。不同组重复使用同一批查询，不能把组数当作独立随机试验次数。
+
+每组同时计算独立区间、仅抵消相同集合且相同容量所得的区间，以及完整算法的共享区间。还计算均匀随机全序下的期望和编号升序结果。所有胜负判断均在分数转换完成后使用精确有理数，再将结果四舍五入显示。
+
+\subsection{验证设计}
+程序先对不超过六篇文档的二值问题进行穷举。按三个互斥集合的大小、各组正相关数及两边的容量枚举；同组内文档重命名产生的等价案例只保留一次。17,754 个案例共完成 8,519,131 次排列求值。另用固定随机种子 3317 生成 800 个包含正负整数增益的案例，最多七篇文档，共完成 591,400 次排列求值。所有案例的算法上下界都和穷举结果一致，返回的顺序经回放也达到对应端点。
+
+基准数据使用另一套实现复算。对大小为 $m$、含 $r$ 个正相关项的组，取 $t$ 个时的最少与最多命中数依次为 $\max(0,t-m+r)$ 和 $\min(t,r)$。枚举合法的公共选取数量 $i,j$，分别对两个独有组和公共组多出的 $|i-j|$ 个元素应用上述公式。该实现不调用配额算法。它在 218,088 次查询比较上复算了区间，核对全部 288 组宏平均端点，并直接重排文档验证了 590 份全局顺序记录。
+
+
+\section{实验结果与讨论}
+\subsection{共享约束究竟改变了什么}
+在主实验的 144 组比较中，允许独立排序时有 84 组的上下界分别为负数和正数。采用共享顺序后，18 组变为严格单向，另有 1 组只能是负差值或零，余下 65 组仍然存在正负两种可能。按共享区间对所有组分类，严格为正 41 组，严格为负 28 组，可反转 65 组，单侧接触零点 3 组，恒为零 7 组。
+
+\begin{table}[ht]\centering\small
+\caption{差值区间的平均宽度与缩小组数。宽度单位为百分点，最后两列为完整算法相对独立计算及简单抵消进一步缩小区间的组数。}\label{cnwidth}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+数据集 & 独立计算 & 简单抵消 & 完整算法 & 相对独立 & 相对抵消\\\midrule
+SciFact & 2.476 & 1.812 & 1.698 & 9 & 5\\
+NFCorpus & 33.761 & 1.352 & 1.077 & 36 & 21\\
+ArguAna & 6.401 & 4.955 & 4.542 & 26 & 18\\
+SCIDOCS & 2.613 & 2.368 & 2.110 & 20 & 16\\\midrule
+全候选汇总 & 11.313 & 2.622 & 2.357 & 91 & 60\\
+仅正分汇总 & 3.348 & 2.621 & 2.356 & 82 & 60\\\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{cnwidth} 中每个数据集的平均值均来自 36 组比较，汇总时各组等权。简单抵消已经得到与完整算法一致的胜负分类。因此，不能把额外确定的 18 个胜方全部解释为处理部分重叠的贡献。完整算法的增量体现在区间宽度上，共有 60 组在简单抵消之后还可收紧。在相对独立计算得到缩小的 4,298 次查询比较中，有 933 次的集合或容量并不相同。
+
+例如，ArguAna 在 4 位分数、$k=10$、对照参数为 0.70 时，独立区间宽 27.525 个百分点。简单抵消后缩至 18.706，完整计算后为 13.300。两种方法都仍允许反转，但对最坏情形的判断相差约 5.4 个百分点。若评测只报告是否跨越零点，读者就看不到这一差别。
+
+\subsection{零分文档与敏感性分析}
+NFCorpus 贡献了 18 组严格变化中的 14 组。以原始分数、$k=10$、对照参数为 0.70 的设置为例，共有 74 条查询在至少一个系统的边界集合内存在增益差异。这 74 条查询在两个系统中的边界成员和容量都相同。若独立计算，宏平均差值似乎可以在 $-15.705$ 至 $15.903$ 个百分点之间变化。采用共享顺序后，差值固定为 $70/70737$，约为 0.099 个百分点。
+
+去掉零分文档后，上例的独立区间已缩至约 $[0.098,0.100]$ 个百分点。全网格中，独立排序时能反转的比较从 84 组减至 70 组。共享顺序又确定了 4 组严格胜方，分别来自论据检索和科学文献检索，各占 2 组。另有 1 组的区间接触零点。
+
+两种策略下，共享区间的平均宽度相差不足 0.001 个百分点，而独立区间的平均宽度相差近 8 个百分点。这说明本实验中最显著的收缩主要来自两边共同使用未匹配文档补足列表这一行为。将结论推广到只返回匹配文档的系统时，直接使用主实验中的平均改善幅度会产生误导。
+
+\subsection{同一对系统在不同精度下的表现}
+\begin{figure}[ht]\centering
+\includegraphics[width=.96\linewidth]{arguana.pdf}
+\caption{ArguAna 上两个 BM25 系统的 Recall@1 差值。左图允许独立排序，右图为共享排序的放大结果。横轴单位为百分点。圆点是均匀随机顺序的期望，菱形是文档编号升序的结果。}\label{cnarg}
+\end{figure}
+图~\ref{cnarg} 比较 $\beta=0.75$ 与 $\beta=0.70$。ArguAna 的每条查询只有一个正相关标注，因而可以直接用命中条数之差解释。原始分数下，14 个相同且包含不同增益的边界集合造成了全部表面不确定性。回查语料发现，其中 10 条查询的两个候选虽有不同编号，拼接后的标题和正文却完全相同。评测按编号区分它们，词项打分则无法凭文本加以区分。独立计算得到的命中差为 $[-3,25]$，共享顺序下始终为 11。8 位时共享区间为 $[3,10]$，6 位时变为 $[-2,19]$，4 位时为 $[-7,23]$。这些端点都已经由全局顺序实现。
+
+这四个设置的编号升序结果与均匀随机顺序期望始终为正。如果只比较两种点估计，便会错过降低分辨率后出现的反转风险。另一方面，在整个主实验中，两种点估计有 11 组符号严格相反。例如，NFCorpus 在 8 位、$k=10$、对照参数为 0.70 时，期望差约为正 0.0255 个百分点，编号升序差约为负 0.0046 个百分点。如此微小的正负差别本身并不能证明存在实际使用价值上的优势。
+
+\subsection{全局顺序能否改变评测结论}
+有向图无环检验直接证实了 102 组比较的两个端点。加上对放松约束后的顺序和编号升序的真实回放，共有 104 组证实逐查询端点能在全局达到。其中 32 组的区间宽度本来就是零，另有 72 组具有正宽度。剩余 40 组至少有一个全局极值尚未确定。
+
+\begin{table}[ht]\centering\small
+\caption{不同最终分数表示下的反转和端点验证。每行对应 36 组。初次回放与最终回放只统计已找到两种严格胜负方向的组数。}\label{cnprec}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+分数表示 & 独立可反转 & 共享可反转 & 初次回放 & 最终回放 & 双端点确认\\\midrule
+原始分数 & 10 & 1 & 1 & 1 & 36\\
+8 位 & 16 & 10 & 10 & 10 & 29\\
+6 位 & 26 & 22 & 21 & 22 & 25\\
+4 位 & 32 & 32 & 26 & 32 & 14\\\midrule
+合计 & 84 & 65 & 58 & 65 & 104\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.86\linewidth]{global.pdf}
+\caption{共享区间跨过零点的 65 组比较。各面板从上到下按区间宽度递减排列，横轴刻度不同，单位均为百分点。浅色为逐查询精确界限，深色连接已回放的两种全局结果。}\label{cnglobal}
+\end{figure}
+
+初次回放已在 65 组中的 58 组找到正负两种顺序，重插搜索在其余 7 组中也找到了缺失方向。以 ArguAna 的 4 位分数、$k=100$、对照参数为 0.50 的比较为例，逐查询区间约为 $[-2.489,13.158]$ 个百分点，实际全局排序已实现约 $-0.569$ 和 $4.054$ 个百分点。即使没有求得最极端的文档顺序，这两次回放也足以证明系统的领先关系能够反转。
+
+\newpage
+\subsection{逐组核对重插搜索的作用}
+表~\ref{cnsearch} 列出图~\ref{cnglobal} 中初次回放未找到两种符号的七组。初次极值来自编号升序与两个方向的图搜索，末列为重插搜索得到的差值。
+
+\begin{table}[!ht]\centering\small\renewcommand{\arraystretch}{1.02}
+\caption{重插前后的差值（百分点）。对照列为 BM25 参数或余弦相似度。}\label{cnsearch}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrcrrr@{}}\toprule
+数据集 & 位数 & $k$ & 对照 & 初次最小 & 初次最大 & 重插后\\\midrule
+SciFact & 4 & 100 & 余弦 & $-2.550$ & $-0.067$ & $0.100$\\
+NFCorpus & 6 & 100 & 余弦 & $0.173$ & $0.267$ & $-0.895$\\
+NFCorpus & 4 & 100 & 0.50 & $-0.438$ & $-0.172$ & $1.486$\\
+NFCorpus & 4 & 100 & 余弦 & $0.065$ & $0.379$ & $-1.792$\\
+ArguAna & 4 & 10 & 0.50 & $3.414$ & $10.597$ & $-1.991$\\
+ArguAna & 4 & 100 & 0.70 & $0.640$ & $0.925$ & $-2.916$\\
+ArguAna & 4 & 100 & 0.50 & $3.841$ & $4.054$ & $-0.569$\\\bottomrule
+\end{tabular}
+\end{table}
+
+七组中有六组采用 4 位分数。以第五行为例，三个起始顺序下基准系统均领先约 3.414 个百分点或更多，重插后却落后约 1.991 个百分点。仅凭三次初始结果，不能断言胜负稳定。
+
+每个顺序都针对单组比较构造。将记录中未列出的编号升序追加至末尾，再按所得顺序重排各查询的边界集合，即可复核胜负，无须重做搜索。
+
+\clearpage
+\section{结论与后续工作}
+\subsection{研究结论}
+同分文档是否会改变两个检索系统的胜负，取决于它们如何共享文档身份和排序规则。本文利用公共文档前缀的嵌套关系，给出了两个边界集合部分重叠时的精确差值界限和可执行的顺序构造。将约束扩展到全部查询后，求解全局最优值的困难可以由反馈弧集问题解释。即便如此，图检验和顺序回放仍能在本次实验中回答所有组别是否允许胜负反转的问题。
+
+在实际评测中，应先记录候选生成规则以及真实使用的同分排序字段。对于同一字段，可以先消去完全相同且容量一致的边界集合，再对其余集合做精确计算。如果区间完全落在零点一侧，任何全局文档顺序都无法改变胜负；若区间跨越零点，应继续寻找能够直接复核的顺序。导出检索结果时也应保留与第 $k$ 名同分的全部文档，否则后续评测者无法重建边界集合。
+
+\subsection{局限与展望}
+本研究固定了查询、打分和相关性标注。未标注文档按不相关处理可能影响绝对指标。区间给出可达到的极端情形，不代表随机编号下的反转概率，也不能替代面向查询总体的置信区间。搜索利用了相关性标注，只适合检查评测规则，不能将构造出的顺序当作线上检索策略。
+
+实验只涉及四个词项检索基准，4 位分数是一种有意放大的压力测试。参数网格和启发式搜索属于探索性设计。未来可在真实量化检索器上检验完整同分集合的分布，研究结合查询抽样误差的评测办法，并为有环的局部选择建立更强的全局界限。对位置折损指标，还需要进一步处理已入选集合内部的次序变化。
+
+\phantomsection
+\section*{研究材料与人工智能使用说明}
+\addcontentsline{toc}{section}{研究材料与人工智能使用说明}
+数据取自 \href{https://github.com/beir-cellar/beir/wiki/Datasets-available}{BEIR 公开数据发布页}。配套文件含原始压缩包校验值、边界集合、逐查询比较记录、可回放的全局顺序及程序。复现包未附带原始文档全文。
+
+本中文稿保留 CHI XINZHE 与 ChatGPT（生成式人工智能）的署名。ChatGPT 通过 Codex 参与选题、数学推导、程序编写与执行、结果分析、绘图和写作。计算核对也是在人工智能协助下完成的。两套程序的一致性不能替代人工学术审阅。英文预印本按平台要求将 ChatGPT 的贡献列入工具使用说明。
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\begingroup\small
+\input{refs.tex}
+\endgroup
+\clearpage
+\section*{附录\quad 复现步骤与结果定位}
+\addcontentsline{toc}{section}{附录　复现步骤与结果定位}
+\topic{环境}基准运行使用 Python 3.12.2、NumPy 2.2.4、SciPy 1.15.2、scikit-learn 1.6.1 和 Matplotlib 3.10.1。仅使用已保存的集合复核端点和回放顺序时，无须安装第三方库。建议把复现包解压到可写目录，在该目录打开命令行。
+
+\topic{第一步，先核对现有结果}依次运行以下命令。首个程序以穷举核对小规模输入，第二个程序不导入主算法，直接用数量枚举和文档重排验证已保存的结果。
+\begin{verbatim}
+python test_bounds.py
+python verify.py
+\end{verbatim}
+
+\topic{第二步，从边界集合重新生成结果}以下命令将重算文件输出到单独目录，便于与原文件比对。图表程序读取随包提供的汇总表。
+\begin{verbatim}
+python audit.py --out replay
+python figures.py
+\end{verbatim}
+
+\topic{第三步，从原始语料重建}如需从源头计算分数，在复现包的副本中安装列出的依赖后运行以下命令。首个打分命令下载并校验原始压缩包。第二次打分使用同一组文件，并排除原始零分候选。
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python score.py --download
+python score.py --positive
+python check_arguana.py
+python audit.py
+python verify.py
+\end{verbatim}
+
+\topic{定位结果}在 \texttt{results/summary.csv} 中，\texttt{mode} 区分完整候选与正分候选，\texttt{bits} 为 0 表示未量化，\texttt{k} 为截断位置，\texttt{rival} 为对照系统。差值和宽度按比例保存，乘以 100 后才是表中的百分点。文档与查询序号均从零开始，按原始编号的字符串顺序确定。不同计算环境下浮点累加顺序可能改变完全相等的判断，因此应先用附带的边界集合复核组合算法，再比较原始打分。
+\end{document}

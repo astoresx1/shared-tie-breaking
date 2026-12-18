@@ -1,0 +1,101 @@
+Shared Tie-Breaking in Top-k Retrieval
+Reproduction guide
+
+The repository includes the scripts, results/ and a compressed copy of the
+cutoff blocks. Run python -m zipfile -e blocks.zip . in this folder before
+running verify.py or audit.py. No corpus download is needed for replay.
+All paths below are relative to the folder containing the programs.
+Use CPython 3.12.2 without -O. The exact solver and verification stage
+require only the standard library. Run in a writable directory.
+
+Quick numerical check (no network)
+
+    python test_bounds.py
+    python report.py
+
+Offline replication archive (no network)
+
+    python verify.py
+    python audit.py --out replay
+
+Compare the three new files in replay/ to their counterparts in results/.
+The original output files are kept unchanged by this command. The code in
+verify.py implements a second binary endpoint algorithm, enumerates common
+counts and independently applies stored global document orders. It checks
+218088 query comparisons, 288 aggregate comparisons and 590 saved orders.
+There are 17754 binary and 800 weighted small instances in test_bounds.py.
+
+Full rebuild from the BEIR distribution
+
+    python -m pip install -r requirements.txt
+    python score.py --download
+    python score.py --positive
+    python check_arguana.py
+    python audit.py
+    python verify.py
+    python report.py
+    python figures.py
+
+The rebuild writes blocks/ and results/ and replaces files with the same
+names. Use a new working copy if retaining the reference outputs. Only the
+download step accesses BEIR. Local archives may instead be placed in data/
+under the names scifact.zip, nfcorpus.zip, arguana.zip and scidocs.zip.
+score.py records their SHA-256 values and verifies each before use.
+Original data, provenance and terms are maintained by the source projects.
+https://github.com/beir-cellar/beir/wiki/Datasets-available
+https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/
+The programs do not redistribute article or query text. The stored blocks
+contain derived counts and integer indices. Float64 equality may vary with
+library versions and arithmetic order. Use the pinned versions when
+rebuilding. The reference system was Windows x86-64, Python 3.12.2.
+
+Record definitions
+
+A cell is defined by mode, dataset, bits, k, rival. Mode all includes zero
+scores. Mode positive retains only candidates with positive unrounded score.
+bits=0 denotes the original float64 score. The first system is BM25 b=0.75.
+b70 and b50 denote b=0.70 and b=0.50. tfidf denotes sublinear TF-IDF cosine.
+Document indices are zero-based in lexicographic order of full corpus IDs.
+Query indices use sorted test query IDs with positive qrels.
+
+blocks/*.jsonl
+Each line contains [query index, bits, k, number of positive judgments,
+relevant document indices in the retained blocks, four model records].
+Models occur in order b75, b70, b50, tfidf. Each record contains [fixed
+hits, unfilled positions, split block in ID order, original split size].
+Constant gains are folded into fixed hits, so the retained list can be
+empty despite a nonzero original split size.
+
+results/summary.csv
+The mean, doc, widths and extremes are fractions. Multiply by 100 for
+percentage points. ind denotes separate orders, cancel removes identical
+blocks and capacities, pair is the exact per-query shared-order envelope.
+pair_lo_fraction and pair_hi_fraction are exact macro endpoints.
+split, mixed, both, overlap, same, shrink and variable count queries with
+a split in either run, a mixed split in either, mixed splits in both,
+overlapping mixed splits, the same mixed block and capacity, strict width
+reduction and a nonconstant paired difference, respectively. The mean
+is the expected gap. doc is the ascending string-ID gap. A sign code of
+both requires strict opposite signs, touch is one-sided with a zero
+endpoint and zero is identically zero. global_lo_seen and global_hi_seen
+are feasible observations. global_low_exact and global_high_exact indicate
+agreement with the outer bounds. dag_low and dag_high indicate a successful
+acyclic certificate. initial_both and initial_exact describe outcomes
+before the optional reinsertion search. global_both_seen is the final
+reversal flag. The reference summary included with the ancillary programs
+is readable by report.py even before rebuilding.
+
+results/queries.csv
+Sparse records of individual comparisons. An omitted row has a constant
+zero gap. Values are hit-count differences before division by denominator.
+split_A and split_B are the original split block cardinalities.
+
+results/witnesses.jsonl
+Each line gives [mode, dataset, bits, k, rival, trial, exact macro gap,
+acyclic certificate flag, ordered prefix of document indices].
+Append all remaining documents in ascending index order. Trials 0 and 1
+target the low and high endpoints, respectively. Trial 2 is a supplemental
+reinsertion search. The ascending-ID baseline needs no stored permutation.
+Reconstruct a full ordering by sorting each scored list first by decreasing
+score and then by document position in this order. Orders use labels for
+sensitivity analysis and must not be used to claim retrieval improvements.

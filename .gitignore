@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+analysis/data/
+analysis/blocks/
+analysis/replay/
+analysis/figures/
+*.aux
+*.out
+*.log
+*.toc
+*.xdv
+*.synctex.gz
+paper/zh-source/thesis*.pdf

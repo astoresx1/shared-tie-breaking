@@ -1,0 +1,6 @@
+* -text
+*.pdf binary
+*.png binary
+*.zip binary
+analysis/blocks.zip linguist-generated=true
+analysis/results/* linguist-generated=true
