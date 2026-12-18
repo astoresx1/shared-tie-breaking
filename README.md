@@ -53,6 +53,6 @@ python report.py
 
 ## 署名与研究状态
 
-中文稿保留 **CHI XINZHE、ChatGPT（生成式人工智能）** 的署名。英文稿署名 **CHI XINZHE**，并在文末披露 ChatGPT 通过 Codex 参与选题、推导、编程、实验、绘图和写作的情况。
+中文稿保留 **Astores、ChatGPT（生成式人工智能）** 的署名。英文稿署名 **Astores**，并在文末披露 ChatGPT 通过 Codex 参与选题、推导、编程、实验、绘图和写作的情况。
 
 本仓库公开的是研究稿及配套代码，尚未经同行评审，也未提交至 arXiv。实验结论限于给定的查询、分数和相关性标注。
